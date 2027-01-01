@@ -1678,7 +1678,7 @@ STANDBY_AND_AUTOOFF_PATCHES = [
     (0x0802F370, "b420", "f020", "Standby timeout branch 3 (180s -> 240s)"),
     (0x0802F374, "5a20", "f020", "Standby timeout default branch (90s -> 240s)"),
     # 2) Allow standby in standalone (4) & RX (2) while keeping docked+M guard at 0x0802F3AC (c2d0)
-    (0x0802F3AE, "04281cbf02288cf80020c2d1", "00bf00bf00bf8cf80020c2e7", "Unblock standby in standalone/RX modes"),
+    (0x0802F3AE, "04281cbf02288cf80020c2d1", "0028c0d000bf8cf80020c2e7", "Skip standby when docked (r0==0); allow standalone/RX/TX"),
     # 3) iT32 Auto Off mapping: 1->10m, 2->30m, 3->60m via 22B cave at 0x0809F600
     (0x0809F600, "ff" * 22, "012b08bf0a2004d0022b0cbf1e203c2000bf8ff7fabe", "Auto Off 10/30/60 min cave"),
     (0x0802F402, "c3eb03104006000e", "70f0fdb800bf00bf", "Auto Off hook -> 0x0809F600"),
