@@ -1572,6 +1572,24 @@ POWER_1024_DIRECT = [
         (0x0802AC0E, "1528", "1e28"),  # handler_3 cmp r0, #30
         (0x0802AC12, "1520", "1e20"),  # handler_3 movs r0, #30
         (0x0802AC14, "c0f11500", "c0f11e00"),  # handler_3 rsb.w r0, r0, #30
+        (0x08024D70, "4624", "6424"),  # Multi-mode slider 1/1024 fix
+        (0x08024D9C, "052a", "082a"),  # Multi-mode slider 1/1024 fix
+        (0x08024DA0, "0529", "0829"),  # Multi-mode slider 1/1024 fix
+        (0x08024DB2, "0528", "0828"),  # Multi-mode slider 1/1024 fix
+        (0x08024DB6, "0520", "0820"),  # Multi-mode slider 1/1024 fix
+        (0x08024DC6, "00eb800101ebc000401c", "00eb8001480000bf00bf"),  # Multi-mode slider 1/1024 fix
+        (0x08026384, "4627", "6427"),  # Multi-mode slider 1/1024 fix
+        (0x080267E6, "052a", "082a"),  # Multi-mode slider 1/1024 fix
+        (0x080267EA, "0529", "0829"),  # Multi-mode slider 1/1024 fix
+        (0x080267FC, "0528", "0828"),  # Multi-mode slider 1/1024 fix
+        (0x08026800, "0520", "0820"),  # Multi-mode slider 1/1024 fix
+        (0x08026810, "00eb800101ebc000401c", "00eb8001480000bf00bf"),  # Multi-mode slider 1/1024 fix
+        (0x0802AA30, "4627", "6427"),  # Multi-mode slider 1/1024 fix
+        (0x0802AE92, "052a", "082a"),  # Multi-mode slider 1/1024 fix
+        (0x0802AE96, "0529", "0829"),  # Multi-mode slider 1/1024 fix
+        (0x0802AEA8, "0528", "0828"),  # Multi-mode slider 1/1024 fix
+        (0x0802AEAC, "0520", "0820"),  # Multi-mode slider 1/1024 fix
+        (0x0802AEBC, "00eb800101ebc000401c", "00eb8001480000bf00bf"),  # Multi-mode slider 1/1024 fix
 ]
 
 
