@@ -139,7 +139,4 @@ python3 scripts/build_firmware.py \
   - **7 款 X5 底座休眠同步（`scripts/patch_x5.py`）**：`.Lsc_divs` 分频表从 `0, 60, 120, 180`（OFF / 30 / 60 / 90m）改为 **`0, 20, 60, 120`（OFF / 10 / 30 / 60m）**。刷入后请贴合 X5 底座等待自动推送升级底座固件。
 
 ### 当前固件校验值（`iT32_V1.18-1_1024-SingleContact.bin`）
-- 文件大小：`921,640` B
-- Payload MD5：`d78fb888c9965184c0e73dd3b0965146`
-- Payload SHA-256：`c1f516a838f5d3798b09b9f1d01d6950153eec39d8f9a58c26228e14cfc56d2c`
-- File SHA-256：`a221f3d4082b513d4afd275b219bc7330d3641b774c21161b0c6a51846846541`
+- File SHA-256：`55c5a4b25a6f09c2c681a3a4cde7c770b92fbea4b9a6f4a00877ef4fad523c9c`
