@@ -103,7 +103,7 @@
 
 ## 四、1/1024 移植中的关键修复
 
-与官方原厂 `iT32_V1.18_yuan.bin` 及上游 R44 参考实现逐地址核对后，本版本修复了以下问题：
+与官方原厂 `iT32_V1.18.bin` 及上游 R44 参考实现逐地址核对后，本版本修复了以下问题：
 
 1. **`0x0802E69C` 破坏返回指令 `bx lr`**
    - 原补丁 `"64217cf0"` 吞掉了后续 `7047 bx lr`。
@@ -139,7 +139,7 @@
 3. `scripts/patch_x5.py`
 4. `scripts/asm_util.py`
 5. `scripts/glyphs_qm.json`
-6. 原厂底包 `iT32_V1.18_yuan.bin`（MD5：`fb7063e25ebc0803b3a3d6edc4afcdf6`）
+6. 原厂底包 `iT32_V1.18.bin`（MD5：`fb7063e25ebc0803b3a3d6edc4afcdf6`）
 
 ### 环境要求
 
@@ -151,7 +151,7 @@
 
 ```bash
 python3 scripts/build_firmware.py \
-  --stock ./iT32_V1.18_yuan.bin \
+  --stock ./iT32_V1.18.bin \
   --out ./iT32_V1.18-1_1024-SingleContact.bin
 ```
 
@@ -162,18 +162,6 @@ python3 scripts/build_firmware.py \
 3. 刷机完成后贴合 X5 底座，机身会自动校验并推送升级对应底座固件。
 4. 如遇异常，可关机后按住 `SET` 键连接 USB，重新进入升级模式刷回原厂固件。
 
-### 本版本成品校验
-
-| 校验项 | 数值 |
-| --- | --- |
-| 原厂底包 MD5 | `fb7063e25ebc0803b3a3d6edc4afcdf6` |
-| 成品大小 | `921,640` bytes（`0xE1028`） |
-| 成品 SHA-256 | `72e2a0eee5567df6fbf7ec07d284ec203212050cd43da44e2cc31bfa60f8f35f` |
-| Payload MD5（G3 校验尾） | `1dde2f8d6eb9dfdf6688ca5376ef8ce6` |
-| 代码洞使用量 | `3,198 / 6,144` bytes（剩余 `2,946` bytes） |
-| 静态校验 | 向量表与原厂一致；X5 分区与 SingleContact 一致；`71/71` DIRECT；`23/23` RSB100；`16/16` stride_ops；三张表互不重叠；3 个 `B.W` 入口对齐 |
-
----
 
 ## 六、实机验证记录
 

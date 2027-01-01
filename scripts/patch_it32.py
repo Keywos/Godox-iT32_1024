@@ -1525,9 +1525,53 @@ POWER_1024_DIRECT = [
         (0x08059802, "4622", "6422"),  # R44 missing 70->100
         (0x0805980A, "4628", "6428"),  # R44 missing 70->100
         (0x0805980E, "4620", "6420"),  # R44 missing 70->100
-        (0x08059480, "c0f1460010fb01f0c112a1ebe070c1b2", "c0f1640100bf00bf00bf00bf00bf00bf"),  # R44 slider 100-r0 (was *205)
-        (0x080595EA, "c0f1460010fb01f0c112a1ebe070c1b2", "c0f1640100bf00bf00bf00bf00bf00bf"),  # R44 slider 100-r0 (was *205)
-        (0x08059642, "c0f14601cd2011fb00f0c112a1ebe070", "c0f1640100bf00bf00bf00bf00bf00bf"),  # R44 slider 100-r0 (was *205)
+        (0x08059480, "c0f1460010fb01f0c112a1ebe070c1b201eb810202ebc1010022491c", "c0f1640100bf00bf00bf00bf00bf00bf00bf00bf00bf00bf002200bf"),  # R44 slider 100-r0 (was *205)
+        (0x080595EA, "c0f1460010fb01f0c112a1ebe070c1b201eb810202ebc1010022491c", "c0f1640100bf00bf00bf00bf00bf00bf00bf00bf00bf00bf002200bf"),  # R44 slider 100-r0 (was *205)
+        (0x08059642, "c0f14601cd2011fb00f0c112a1ebe070c1b201eb810202ebc1010022491c", "c0f1640100bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf002200bf"),  # R44 slider 100-r0 (was *205)
+        (0x080592CC, "15", "1e"),  # R44 slider const
+        (0x080593FA, "47", "65"),  # R44 slider const
+        (0x08059426, "15", "1e"),  # R44 slider const
+        (0x0805942E, "15", "1e"),  # R44 slider const
+        (0x08059470, "42", "50"),  # R44 slider const
+        (0x080594A6, "05", "50"),  # R44 slider const
+        (0x080594B2, "05", "50"),  # R44 slider const
+        (0x080594B6, "05", "50"),  # R44 slider const
+        (0x08059574, "47", "65"),  # R44 slider const
+        (0x080595A0, "15", "1e"),  # R44 slider const
+        (0x080595A8, "15", "1e"),  # R44 slider const
+        (0x080595DA, "42", "50"),  # R44 slider const
+        (0x08059610, "05", "50"),  # R44 slider const
+        (0x0805961C, "05", "50"),  # R44 slider const
+        (0x08059634, "42", "50"),  # R44 slider const
+        (0x0805966A, "05", "50"),  # R44 slider const
+        (0x08059678, "05", "50"),  # R44 slider const
+        (0x0805967C, "05", "50"),  # R44 slider const
+        (0x08059754, "47", "65"),  # R44 slider const
+        (0x08059784, "15", "1e"),  # R44 slider const
+        (0x0805978C, "15", "1e"),  # R44 slider const
+        (0x08059790, "15", "1e"),  # R44 slider const
+        # Fix: slider event handlers 1/3 EV max 21 -> 30 (allow sliding down to 1/1024)
+        (0x080258AE, "1528", "1e28"),  # handler_1 cmp r0, #30
+        (0x080258B2, "bbf1150f", "bbf11e0f"),  # handler_1 cmp.w r11, #30
+        (0x080258F2, "1528", "1e28"),  # handler_1 cmp r0, #30
+        (0x080258FA, "baf1150f", "baf11e0f"),  # handler_1 cmp.w r10, #30
+        (0x08025A76, "152a", "1e2a"),  # handler_1 cmp r2, #30
+        (0x08025A7A, "1522", "1e22"),  # handler_1 movs r2, #30
+        (0x08025A7C, "c2f11500", "c2f11e00"),  # handler_1 rsb.w r0, r2, #30
+        (0x08026508, "152a", "1e2a"),  # handler_2 cmp r2, #30
+        (0x0802650C, "152f", "1e2f"),  # handler_2 cmp r7, #30
+        (0x0802654C, "152a", "1e2a"),  # handler_2 cmp r2, #30
+        (0x08026550, "152f", "1e2f"),  # handler_2 cmp r7, #30
+        (0x08026562, "1528", "1e28"),  # handler_2 cmp r0, #30
+        (0x08026566, "1520", "1e20"),  # handler_2 movs r0, #30
+        (0x08026568, "c0f11500", "c0f11e00"),  # handler_2 rsb.w r0, r0, #30
+        (0x0802ABB4, "152a", "1e2a"),  # handler_3 cmp r2, #30
+        (0x0802ABB8, "152f", "1e2f"),  # handler_3 cmp r7, #30
+        (0x0802ABF8, "152a", "1e2a"),  # handler_3 cmp r2, #30
+        (0x0802ABFC, "152f", "1e2f"),  # handler_3 cmp r7, #30
+        (0x0802AC0E, "1528", "1e28"),  # handler_3 cmp r0, #30
+        (0x0802AC12, "1520", "1e20"),  # handler_3 movs r0, #30
+        (0x0802AC14, "c0f11500", "c0f11e00"),  # handler_3 rsb.w r0, r0, #30
 ]
 
 
