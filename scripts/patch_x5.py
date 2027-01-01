@@ -506,7 +506,7 @@ def generate_x5_asm(cfg: dict) -> tuple[str, dict]:
         "    bx lr",
         "",
         "@ --- hook_flash_pack: store sc_ram (0xA4..0xA7) directly in buf[5] when SC ON ---",
-        "@   sc_ram (ctrl_ram+3) holds clean config byte: 0x00=SC OFF, 0xA4=OFF, 0xA5=30m, 0xA6=60m, 0xA7=90m",
+        "@   sc_ram (ctrl_ram+3) holds clean config byte: 0x00=SC OFF, 0xA4=OFF, 0xA5=10m, 0xA6=30m, 0xA7=60m",
         "@   X5_DIV_RAM (0x200000FC) holds SC sleep prescaler counter",
         ".global hook_flash_pack",
         ".thumb_func",
@@ -552,7 +552,7 @@ def generate_x5_asm(cfg: dict) -> tuple[str, dict]:
         "    pop {r4, pc}",
         "",
         "@ --- hook_sleep: sync SC auto-sleep + VBUS (PB8) guard on dock wake ---",
-        "@   Auto Off 0=OFF (never), 1=30m (div 60), 2=60m (div 120), 3=90m (div 180)",
+        "@   Auto Off 0=OFF (never), 1=10m (div 20), 2=30m (div 60), 3=60m (div 120)",
         ".global hook_sleep",
         ".thumb_func",
         "hook_sleep:",
@@ -728,7 +728,7 @@ def generate_x5_asm(cfg: dict) -> tuple[str, dict]:
             "    pop {r2, pc}",
         ]
 
-    lines += ["", ".ltorg", ".balign 4", ".Lsc_divs:", "    .byte 0, 60, 120, 180", ""]
+    lines += ["", ".ltorg", ".balign 4", ".Lsc_divs:", "    .byte 0, 20, 60, 120", ""]
     return "\n".join(lines), externs
 
 

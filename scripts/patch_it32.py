@@ -742,7 +742,7 @@ hook_factory_reset:
 @ ------------------------------------------------------------------
 @ 6. Docked 0xD0 packet hook (at 0x0802869e)
 @    Original: ldrb.w r0, [fp, #0x4b]
-@    Packs SC ON (bit 7) + iT32 Auto Off (bits 6:5, 0=OFF/1=30m/2=60m/3=90m)
+@    Packs SC ON (bit 7) + iT32 Auto Off (bits 6:5, 0=OFF/1=10m/2=30m/3=60m)
 @    into [sp, #3] (rx_buf[4] on X5; stock only uses bit 0).
 @ ------------------------------------------------------------------
 .global hook_d0_sc_flag
@@ -1670,6 +1670,24 @@ def patch_power_1024(data: bytearray, syms: dict, cave_end: int):
     patch_bytes(data, 0x08021246, "c0f15a00", encode_thumb2_bw(0x08021246, syms["power1024_display_rx"]), "1/1024 RX display")
 
 
+# Standby 4min (240s) + detached/standalone/RX unblock + Auto Off 10/30/60 min + Screen Standby "30" display fix.
+# NOTE: Stock docked+M guard at 0x0802F3AC (c2d0) is intentionally preserved to prevent X5 dock wake loops.
+STANDBY_AND_AUTOOFF_PATCHES = [
+    # 1) Standby timeout: all 3 branches (Screen Standby 0/1, 2, 3) -> 240s (4 min, 0xF0)
+    (0x0802F368, "7820", "f020", "Standby timeout branch 2 (120s -> 240s)"),
+    (0x0802F370, "b420", "f020", "Standby timeout branch 3 (180s -> 240s)"),
+    (0x0802F374, "5a20", "f020", "Standby timeout default branch (90s -> 240s)"),
+    # 2) Allow standby in standalone (4) & RX (2) while keeping docked+M guard at 0x0802F3AC (c2d0)
+    (0x0802F3AE, "04281cbf02288cf80020c2d1", "00bf00bf00bf8cf80020c2e7", "Unblock standby in standalone/RX modes"),
+    # 3) iT32 Auto Off mapping: 1->10m, 2->30m, 3->60m via 22B cave at 0x0809F600
+    (0x0809F600, "ff" * 22, "012b08bf0a2004d0022b0cbf1e203c2000bf8ff7fabe", "Auto Off 10/30/60 min cave"),
+    (0x0802F402, "c3eb03104006000e", "70f0fdb800bf00bf", "Auto Off hook -> 0x0809F600"),
+    # 4) Auto Off menu text: "30 / 60 / 90" -> "10 / 30 / 60"
+    (0x0805CA28, "333000003630000039300000", "313000003330000036300000", "Auto Off menu labels 10/30/60"),
+    # 5) Fix shared "30" string pointer for Screen Standby (0x0805CA28 -> 0x0805CA2C)
+    (0x0805CA6A, "aff24400", "aff24000", "Screen Standby 30s label -> 0x0805CA2C"),
+]
+
 def patch_it32_main(data: bytearray, glyphs_json_path: str):
     cave_slice = data[FONT_CAVE_ADDR - IT32_BASE: 0x080A0000 - IT32_BASE]
     assert all(b == 0xFF for b in cave_slice), "iT32_MAIN cave region not 0xFF!"
@@ -1791,6 +1809,10 @@ def patch_it32_main(data: bytearray, glyphs_json_path: str):
         encode_thumb2_bw(0x0801CA6C, syms["hook_boot_detach_sync"]) + b"\x00\xbf\x00\xbf",
         "Boot dock-state sync (docked->detached)",
     )
+
+    # 3H. Standby 4min (detached/standalone/RX enabled; docked+M guard kept) & Auto Off 10/30/60 min
+    for addr, orig_hex, new_hex, desc in STANDBY_AND_AUTOOFF_PATCHES:
+        patch_bytes(data, addr, orig_hex, bytes.fromhex(new_hex), desc)
 
     return syms, font_map
 
