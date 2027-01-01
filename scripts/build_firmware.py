@@ -123,6 +123,7 @@ def main():
     buf[PAYLOAD_LEN:PAYLOAD_LEN + 16] = new_md5
     print(f"  Original MD5: {orig_md5.hex()}")
     print(f"  Patched  MD5: {new_md5.hex()}")
+    print(f"  Patched SHA256: {hashlib.sha256(buf).hexdigest()}")
     print(f"  Trailer name: {buf[PAYLOAD_LEN + 16:PAYLOAD_LEN + 30].decode('ascii')} (len={struct.unpack_from('<H', buf, PAYLOAD_LEN + 30)[0]})")
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -196,6 +197,23 @@ def main():
     a_28c0, a_2b98, a_2d04 = next(iter(t_28c0)), next(iter(t_2b98)), next(iter(t_2d04))
     assert len({a_28c0, a_2b98, a_2d04}) == 3, f"Timing tables overlap/alias! 28c0=0x{a_28c0:08x}, 2b98=0x{a_2b98:08x}, 2d04=0x{a_2d04:08x}"
     assert a_2b98 >= a_28c0 + 2 * 112 * 2 and a_2d04 >= a_2b98 + 101 * 2, f"Timing tables overlap in cave! 28c0=0x{a_28c0:08x}, 2b98=0x{a_2b98:08x}, 2d04=0x{a_2d04:08x}"
+    # Regression scan: ensure no unpatched legacy 1/128 or 21-stop slider math remains
+    payload_view = final[:PAYLOAD_LEN]
+    legacy_patterns = [
+        ("c0f14600", "rsb.w r0, r0, #70"),
+        ("c0f14601", "rsb.w r1, r0, #70"),
+        ("c0f14602", "rsb.w r2, r0, #70"),
+        ("c0f14603", "rsb.w r3, r0, #70"),
+        ("c0f11500", "rsb.w r0, r0, #21"),
+        ("c1f11500", "rsb.w r0, r1, #21"),
+        ("c2f11500", "rsb.w r0, r2, #21"),
+        ("00eb800101ebc000401c", "legacy Multi 13*r0+1 slider scaling"),
+        ("00214222", "legacy Multi 0..66 slider range"),
+    ]
+    for pat_hex, desc in legacy_patterns:
+        idx = payload_view.find(bytes.fromhex(pat_hex))
+        assert idx == -1, f"Legacy pattern remained ({desc}) @ 0x{IT32_BASE + idx:08x}"
+    print(f"  [PASS] 1/1024 patches verified: {len(POWER_1024_DIRECT)}/{len(POWER_1024_DIRECT)} DIRECT, {len(POWER_1024_RSB100)}/{len(POWER_1024_RSB100)} RSB100, 0 legacy slider patterns")
     print(f"  [PASS] All {len(it32_checks)} iT32_MAIN hooks + 8 reordered lv_group BLs verified (main menu 100% stock!)")
 
     for cfg in X5_CONFIGS:
