@@ -1593,6 +1593,34 @@ POWER_1024_DIRECT = [
 ]
 
 
+LOCK_TOUCH_ONLY_PATCHES = [
+    # Keep touch blocked via transparent top-layer overlay, keep status bar red lock icon (0x08056352),
+    # hide big lock icon & "长按SET键两秒解锁" hint, and keep right thumbwheel scrolling active in M/Multi.
+    (0x08014490, "0fd1", "0fe0"),          # hw wheel dispatch: bne 0x080144b2 -> b 0x080144b2 (skip lock clear)
+    (0x0802CF74, "4ff0b201", "4ff00001"),  # lock overlay event cb: bg_opa 0xB2 -> 0x00 (prevent screen dimming)
+    (0x080366B2, "b221", "0021"),          # lock overlay create: bg_opa 0xB2 -> 0x00 (transparent touch blocker)
+    (0x080366CA, "0cf056fa", "03b030bd"),  # lock overlay create: early return (skip big lock icon & hint text)
+    (0x0803B6AE, "21d1", "00bf"),          # encoder_read_cb: NOP 2nd delta-zeroing branch
+    (0x0803B6CA, "13d0", "00bf"),          # encoder_read_cb: NOP lock==1 delta-zeroing branch
+    # Main-page SET 2s long-press lock/unlock toggle (power-off & bootloader DFU untouched)
+    (0x0801E3E0, "04d1", "00bf"),          # allow SET 2s hold to signal [0x200000a4+3]|=0x20 when unlocked
+    (0x080556D2, "354c2068", "49f0d5be"),  # b.w 0x0809f480 (hook_set_longpress_toggle_lock)
+    (0x0809F480, "ff" * 92, "104c206810490a78012a01d1b6f723b90e4a1278022a12d810b501220a700c498a7497f7d5f80b4c2068aff703f8002803d020680849abf769fbbde81040b6f713b90000840c0020860b0020e30b00202c150020b40c0020305f0108"),  # cave hook: unlock if locked, else lock on screen 0/1/2
+]
+
+
+MENU_MODELING_LAMP_PATCHES = [
+    # Physical MENU button (PA9) long-press (>= 0x32 ticks) toggles back modeling lamp (造型灯)
+    # via 0x20000ae8 & [0x2000152c+0x11], both locked and unlocked. Short-press MENU opens/exits
+    # menu on release via unused byte [r7,#7] (0x2000007f); SET/Test & POWER are unaffected.
+    (0x0801E174, "28bf0028", "81f0b4b9"),  # MENU (PA9) hold >= 0x32: b.w 0x0809f4e0 (Cave1: toggle modeling lamp)
+    (0x0801E1A0, "687820f010006870", "81f0b4b900bf00bf"),  # key_scan release path: b.w 0x0809f50c + nop; nop (Cave2: short-press MENU on release)
+    (0x0801E28E, "bde8f05f", "81f051b9"),  # unlocked MENU key-down: b.w 0x0809f534 (Cave3: set menu_pending flag)
+    (0x0809F4E0, "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "0cd300280ad17b70fe7106480278002a0cbf0122002202700348427428787ef73ebe00bfe80a00202c150020"),  # Cave1: toggle 0x20000ae8 & [0x2000152c+0x11], clear [r7,#7]
+    (0x0809F50C, "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "687820f010006870f879002805d0fe7108b581f76bfabde808407ef73fbe"),  # Cave2: replay 0x0801e1a0..0x0801e1a7, if [r7,#7]==1 open menu 0x080209f8
+    (0x0809F534, "ffffffffffffffff", "0120f871bde8f09f"),  # Cave3: set [r7,#7]=1 (menu_pending) and return without opening menu
+]
+
 POWER_1024_RSB100 = [
     (0x0800DFBC, "c0f15000", "c0f16400"),
     (0x08017A96, "c0f15000", "c0f16400"),
@@ -1632,6 +1660,10 @@ def patch_power_1024(data: bytearray, syms: dict, cave_end: int):
         patch_bytes(data, addr, old, bytes.fromhex(new), "1/1024 power floor")
     for addr, old, new in POWER_1024_RSB100:
         patch_bytes(data, addr, old, bytes.fromhex(new), "1/1024 table index 100-p")
+    for addr, old, new in LOCK_TOUCH_ONLY_PATCHES:
+        patch_bytes(data, addr, old, bytes.fromhex(new), "LockWheel touch-only")
+    for addr, old, new in MENU_MODELING_LAMP_PATCHES:
+        patch_bytes(data, addr, old, bytes.fromhex(new), "MENU modeling lamp")
 
     patch_bytes(data, 0x0802E504, "40b1ff29", encode_thumb2_bw(0x0802E504, syms["power1024_step"]), "1/1024 power step")
     patch_bytes(data, 0x08020074, "c0f15a00", encode_thumb2_bw(0x08020074, syms["power1024_display_main"]), "1/1024 main display")

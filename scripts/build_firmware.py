@@ -10,7 +10,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from patch_it32 import IT32_BASE, POWER_1024_DIRECT, POWER_1024_RSB100, patch_it32_main
+from patch_it32 import IT32_BASE, LOCK_TOUCH_ONLY_PATCHES, MENU_MODELING_LAMP_PATCHES, POWER_1024_DIRECT, POWER_1024_RSB100, patch_it32_main
 from patch_x5 import X5_BASE, X5_CONFIGS, patch_all_x5
 
 DEFAULT_STOCK_FW = REPO_ROOT / "stock" / "iT32_V1.18.bin"
@@ -179,6 +179,14 @@ def main():
         pexp = bytes.fromhex(pnew)
         poff = paddr - IT32_BASE
         assert final[poff: poff + len(pexp)] == pexp, f"1/1024 rsb#100 patch mismatch @ 0x{paddr:08x}: expected {pnew}, got {final[poff:poff+len(pexp)].hex()}"
+    for paddr, _pold, pnew in LOCK_TOUCH_ONLY_PATCHES:
+        pexp = bytes.fromhex(pnew)
+        poff = paddr - IT32_BASE
+        assert final[poff: poff + len(pexp)] == pexp, f"LockWheel patch mismatch @ 0x{paddr:08x}: expected {pnew}, got {final[poff:poff+len(pexp)].hex()}"
+    for paddr, _pold, pnew in MENU_MODELING_LAMP_PATCHES:
+        pexp = bytes.fromhex(pnew)
+        poff = paddr - IT32_BASE
+        assert final[poff: poff + len(pexp)] == pexp, f"MENU lamp patch mismatch @ 0x{paddr:08x}: expected {pnew}, got {final[poff:poff+len(pexp)].hex()}"
     for addr, ekind, etgt in it32_checks:
         kind, tgt = decode_thumb_branch(final, addr, addr - IT32_BASE)
         assert kind == ekind and tgt == etgt, f"iT32 branch mismatch @ 0x{addr:08x}: {kind} 0x{tgt:08x} != {ekind} 0x{etgt:08x}"
@@ -213,7 +221,7 @@ def main():
     for pat_hex, desc in legacy_patterns:
         idx = payload_view.find(bytes.fromhex(pat_hex))
         assert idx == -1, f"Legacy pattern remained ({desc}) @ 0x{IT32_BASE + idx:08x}"
-    print(f"  [PASS] 1/1024 patches verified: {len(POWER_1024_DIRECT)}/{len(POWER_1024_DIRECT)} DIRECT, {len(POWER_1024_RSB100)}/{len(POWER_1024_RSB100)} RSB100, 0 legacy slider patterns")
+    print(f"  [PASS] 1/1024 patches verified: {len(POWER_1024_DIRECT)}/{len(POWER_1024_DIRECT)} DIRECT, {len(POWER_1024_RSB100)}/{len(POWER_1024_RSB100)} RSB100, {len(LOCK_TOUCH_ONLY_PATCHES)}/{len(LOCK_TOUCH_ONLY_PATCHES)} LOCK, {len(MENU_MODELING_LAMP_PATCHES)}/{len(MENU_MODELING_LAMP_PATCHES)} MENU_LAMP, 0 legacy slider patterns")
     print(f"  [PASS] All {len(it32_checks)} iT32_MAIN hooks + 8 reordered lv_group BLs verified (main menu 100% stock!)")
 
     for cfg in X5_CONFIGS:
